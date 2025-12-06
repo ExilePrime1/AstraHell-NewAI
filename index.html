@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstraHell AI V1.0 - Güncellenmiş Zeka</title>
+    <style>
+        /* --- CSS DEĞİŞKENLERİ VE TEMALAR --- */
+        :root {
+            --sidebar-bg: #202124; 
+            --main-bg: #303134;    
+            --text-color: #e9edef;
+            --input-bg: #44464c;
+            --input-border: #44464c;
+            --button-hover: #4d4e51;
+            --send-button-bg: #1a73e8; 
+            --typing-color: #9aa0a6;
+            --theme-icon-color: #9aa0a6;
+            --astrahell-profile-color: #1a73e8;
+            --bot-msg-bg: #44464c;
+            --user-msg-bg: #1a73e8; 
+            --dropdown-bg: #3c4043; 
+        }
+
+        body.light-mode {
+            --sidebar-bg: #f8f9fa;
+            --main-bg: #fff;
+            --text-color: #3c4043;
+            --input-bg: #f1f3f4;
+            --input-border: #dadce0;
+            --button-hover: #dadce0;
+            --bot-msg-bg: #f1f3f4;
+            --user-msg-bg: #c9e0fa;
+            --typing-color: #70757a;
+            --theme-icon-color: #5f6368;
+            --dropdown-bg: #f1f3f4;
+        }
+
+        /* --- GENEL YAPISAL STİLLER --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            background-color: var(--main-bg);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 70px; 
+            background-color: var(--sidebar-bg);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            position: relative; 
+            justify-content: space-between; 
+        }
+        
+        .top-icons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .bottom-icons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .sidebar-icon {
+            color: var(--theme-icon-color);
+            margin-bottom: 25px;
+            cursor: pointer;
+            font-size: 24px;
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .sidebar-icon:hover {
+            background-color: var(--button-hover);
+        }
+
+        .theme-toggle-btn {
+            margin-bottom: 0px; 
+        }
+        
+        /* --- DİL AÇILIR MENÜ STİLLERİ --- */
+        .language-dropdown {
+            position: fixed; 
+            bottom: 60px; 
+            left: 70px; 
+            background-color: var(--dropdown-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            padding: 10px 0;
+            width: 180px;
+            display: none; 
+        }
+
+        .language-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.2s;
+        }
+
+        .language-item:hover {
+            background-color: var(--button-hover);
+        }
+        
+        /* --- AYARLAR AÇILIR MENÜ STİLLERİ --- */
+        .settings-dropdown {
+            position: fixed;
+            top: 115px; 
+            left: 70px; 
+            background-color: var(--dropdown-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            padding: 10px 0;
+            width: 250px; 
+            display: none; 
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .settings-title {
+            padding: 5px 15px 10px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--button-hover);
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .settings-item, .history-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-item {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 30px; 
+            position: relative;
+        }
+
+        .settings-item:hover, .history-item:hover {
+            background-color: var(--button-hover);
+        }
+        
+        .settings-item-passive {
+            color: var(--typing-color);
+            cursor: default;
+        }
+        
+        .delete-history-btn {
+            color: #ff5555;
+            cursor: pointer;
+            font-size: 1.1em;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 5px;
+            background: none;
+            border: none;
+        }
+        
+        .delete-history-btn:hover {
+             color: #ff0000;
+        }
+
+        /* --- SOHBET VE DİĞER STİLLER --- */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px; 
+            margin: 0 auto;
+            height: 100%;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 20px 50px; 
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .initial-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-bottom: 150px; 
+        }
+        
+        .initial-view h1 {
+            font-size: 3em;
+        }
+        
+        .initial-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .suggestion-chip {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            border: 1px solid var(--input-border);
+            transition: background-color 0.2s;
+        }
+        
+        .suggestion-chip:hover {
+            background-color: var(--button-hover);
+        }
+
+        .message-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .icon-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            background-color: var(--astrahell-profile-color); 
+            color: white; 
+            font-weight: bold;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .bot-message-content {
+            background-color: var(--bot-msg-bg);
+        }
+        .user-message-content {
+            background-color: var(--user-msg-bg);
+            color: var(--text-color);
+            align-self: flex-end; 
+            margin-left: auto; 
+            margin-right: 45px; 
+        }
+
+        .input-area-wrapper {
+            padding: 20px;
+            background-color: var(--main-bg);
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .input-area {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg);
+            border-radius: 25px;
+            padding: 5px 15px;
+            border: 1px solid var(--input-border);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.2);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            outline: none;
+            font-size: 16px;
+        }
+
+        .send-button {
+            background-color: transparent;
+            color: var(--theme-icon-color);
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            font-size: 1.5em;
+        }
+
+        .typing {
+            font-style: italic;
+            color: var(--typing-color);
+            padding: 0 50px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body class="dark-mode"> 
+
+    <div class="sidebar">
+        <div class="top-icons">
+            <div class="sidebar-icon" onclick="toggleSettingsDropdown()">☰</div> 
+        </div>
+
+        <div class="bottom-icons">
+            <div class="sidebar-icon" onclick="toggleLanguageDropdown()">🌐</div> 
+            
+            <button class="sidebar-icon theme-toggle-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+        </div>
+
+        <div id="settingsDropdown" class="settings-dropdown">
+            </div>
+
+        <div id="languageDropdown" class="language-dropdown">
+            <div class="language-item" onclick="selectLanguage('tr')">Türkçe (TR) 🇹🇷</div>
+            <div class="language-item" onclick="selectLanguage('en')">English (EN) 🇬🇧</div>
+            <div class="language-item" onclick="selectLanguage('de')">Deutsch (DE) 🇩🇪</div>
+            <div class="language-item" onclick="selectLanguage('fr')">Français (FR) 🇫🇷</div>
+            <div class="language-item" onclick="selectLanguage('es')">Español (ES) 🇪🇸</div>
+            <div class="language-item" onclick="selectLanguage('ru')">Русский (RU) 🇷🇺</div>
+            <div class="language-item" onclick="selectLanguage('zh')">中文 (ZH) 🇨🇳</div>
+            <div class="language-item" onclick="selectLanguage('ja')">日本語 (JA) 🇯🇵</div>
+            <div class="language-item" onclick="selectLanguage('ar')">العربية (AR) 🇸🇦</div>
+            <div class="language-item" onclick="selectLanguage('pt')">Português (PT) 🇵🇹</div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        
+        <div class="chat-box" id="chatBox">
+            </div>
+        
+        <div class="typing" id="typingIndicator">AstraHell AI yazıyor...</div>
+
+        <div class="input-area-wrapper">
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="AstraHell AI'a sorun..." onkeypress="handleEnter(event)">
+                <button class="send-button" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- GLOBAL STATE ve VERİ YAPILARI --- */
+        let currentLang = 'tr'; 
+        let currentChatId = 'session_' + Date.now();
+        let currentSessionMessages = []; 
+        let isViewingHistory = false; 
+        
+        // Ülke liderleri bilgisi
+        const LEADERS_DATA = {
+            'tr': { country: 'Türkiye', leader: 'Recep Tayyip Erdoğan' },
+            'us': { country: 'Amerika Birleşik Devletleri (ABD)', leader: 'Joe Biden' },
+            'ru': { country: 'Rusya', leader: 'Vladimir Putin' },
+            'cn': { country: 'Çin', leader: 'Xi Jinping' },
+            'de': { country: 'Almanya', leader: 'Olaf Scholz (Şansölye)' },
+            'fr': { country: 'Fransa', leader: 'Emmanuel Macron' },
+            // Daha fazla lider eklenebilir.
+        };
+
+        // Dil kodlarının okunabilir isimleri
+        const LANGUAGES = {
+            'tr': 'Türkçe 🇹🇷', 'en': 'English 🇬🇧', 'de': 'Deutsch 🇩🇪', 'fr': 'Français 🇫🇷', 
+            'es': 'Español (ES) 🇪🇸', 'ru': 'Русский (RU) 🇷🇺', 'zh': '中文 (ZH) 🇨🇳', 'ja': '日本語 (JA) 🇯🇵', 
+            'ar': 'العربية (AR) 🇸🇦', 'pt': 'Português (PT) 🇵🇹'
+        };
+
+        // YANITLAR (TR ve EN için güncellendi)
+        const RESPONSES = {
+            'tr': { 
+                menu_title: '☰ Zenginleştirilmiş Menü',
+                history_btn: '📂 Geçmişi Görüntüle',
+                new_chat_btn: '➕ Yeni Sohbet Başlat',
+                theme_text: '⚙️ Temayı Değiştir (☀️/🌙)',
+                language_menu_text: '🌐 Dil Menüsünü Aç',
+                back_to_menu: '← Ana Menüye Dön',
+                no_history: 'Henüz kaydedilmiş bir sohbet bulunmamaktadır.',
+                history_deleted: 'Tüm sohbet geçmişi silindi.',
+                history_item_deleted: (title) => `'${title}' başlıklı sohbet silindi.`,
+                intro: "Ben artık gelişmiş bir **Büyük Dil Modeli (LLM)** olan **AstraHell AI V1.0**'ım. Benimle sohbet edin.",
+                typing: "AstraHell AI yazıyor...",
+                suggestion1: "Osmanlı tarihinin özet anlatımı", 
+                suggestion2: "Elektronik aletler ne kadar?",   
+                suggestion3: "AstraHell AI kimdir?", 
+                
+                lang_set: (lang) => `🌐 Dil seçimi: **${lang}** olarak ayarlandı.`,
+                id: "**AstraHell AI V1.0**, **Alden** adlı kişi tarafından geliştirilen gelişmiş bir **LLM**'dir.", 
+                time: (date) => `Şu anki tarih ve saat: 📅 **${date}**`,
+                math_error: "Sıfıra bölme yapılamaz veya geçerli bir matematik işlemi bulunamadı.",
+                math_result: (result) => `Hesaplama sonucu: **${result}**`,
+                leader_found: (country, leader) => `🔍 ${country}'nin mevcut lideri **${leader}**'dir.`,
+                leader_not_found: "Üzgünüm, aradığınız ülkenin güncel liderlik bilgisi elimde bulunmamaktadır. (Şu an için sadece Türkiye, ABD, Rusya, Çin, Almanya ve Fransa liderlerini biliyorum.)", 
+                current_news: "Şu anda güncel bilgilere erişimim kısıtlıdır, ancak **6 Aralık 2025** itibarıyla genel siyasi durumu biliyorum.", 
+                fallback: "Bu sürümde matematik, kimlik, tarih, siyaset ve genel güncel durum sorularını anlayabiliyorum.",
+                
+                // YENİ YANITLAR
+                ottoman_summary: "Osmanlı İmparatorluğu, 1299 yılında **Osman Bey** tarafından Söğüt'te kuruldu. 1453'te **Fatih Sultan Mehmed**'in İstanbul'u fethi ile bir dünya imparatorluğu haline geldi. 16. ve 17. yüzyıllarda **Kanuni Sultan Süleyman** döneminde en geniş sınırlarına ulaştı. 18. yüzyıldan itibaren gerileme ve duraklama dönemlerine girdi. **1922** yılında saltanatın kaldırılmasıyla resmen sona erdi ve yerine **Türkiye Cumhuriyeti** kuruldu.",
+                electronics_price: "Elektronik aletlerin fiyatları; **marka**, **model**, **özellik**, **piyasa koşulları** ve **vergilere** bağlı olarak sürekli değişmektedir. Genel olarak, basit bir akıllı telefon **3.000 TL**'den, orta segment **10.000 TL**'den, üst düzey bir oyun bilgisayarı ise **40.000 TL** ve üzeri fiyatlardan başlayabilir. En güncel fiyatlar için büyük perakende sitelerini kontrol etmeniz önerilir."
+            },
+            'en': { 
+                menu_title: '☰ Enriched Menu',
+                history_btn: '📂 View History',
+                new_chat_btn: '➕ Start New Chat',
+                theme_text: '⚙️ Change Theme (☀️/🌙)',
+                language_menu_text: '🌐 Open Language Menu',
+                back_to_menu: '← Back to Main Menu',
+                no_history: 'No saved chats found yet.',
+                history_deleted: 'All chat history has been deleted.',
+                history_item_deleted: (title) => `Chat titled '${title}' has been deleted.`,
+                intro: "I am now an advanced **Large Language Model (LLM)**, **AstraHell AI V1.0**. Chat with me.",
+                typing: "AstraHell AI is typing...",
+                suggestion1: "Brief summary of Ottoman history", 
+                suggestion2: "How much do electronics cost?",   
+                suggestion3: "Who is AstraHell AI?", 
+                lang_set: (lang) => `🌐 Language selection: **${lang}** is set.`,
+                id: "**AstraHell AI V1.0** is an advanced **Large Language Model (LLM)** developed by **Alden**.", 
+                time: (date) => `Current date and time: 📅 **${date}**`,
+                math_error: "Division by zero cannot be performed or a valid math operation was not found.",
+                math_result: (result) => `Calculation result: **${result}**`,
+                leader_found: (country, leader) => `🔍 The current leader of ${country} is **${leader}**.`,
+                leader_not_found: "Sorry, I cannot provide the current leadership information for the country you are searching for. (I currently only know the leaders of Turkey, USA, Russia, China, Germany, and France.)",
+                current_news: "I currently have limited access to up-to-date information, but as of **December 6, 2025**, I am aware of the general political situation.",
+                fallback: "In this version, I can understand math, identity, history, politics, and general current status questions.",
+                ottoman_summary: "The Ottoman Empire was founded in 1299 by **Osman Bey** in Söğüt. It became a world empire after the conquest of Istanbul by **Sultan Mehmed the Conqueror** in 1453. It reached its widest borders during the reign of **Suleiman the Magnificent** in the 16th and 17th centuries. From the 18th century onwards, it entered periods of decline. It officially ended in **1922** with the abolition of the Sultanate, and the **Republic of Turkey** was established in its place.",
+                electronics_price: "The prices of electronic devices are constantly changing due to **brand**, **model**, **features**, **market conditions**, and **taxes**. Generally, a basic smartphone might start from **$100**, mid-range from **$350**, and a high-end gaming PC from **$1500** and up. It is recommended to check major retail websites for the most current prices."
+            }
+        };
+
+        // --- TEMA DEĞİŞTİRME ---
+        let isDarkMode = true;
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('light-mode', !isDarkMode);
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            document.getElementById('themeBtn').innerText = isDarkMode ? '☀️' : '🌙'; 
+        }
+        
+        // --- DİL SEÇİMİ İŞLEVLERİ ---
+        function toggleLanguageDropdown(isFromSettings = false) {
+            const dropdown = document.getElementById('languageDropdown');
+            const settingsDropdown = document.getElementById('settingsDropdown');
+            
+            if (!isFromSettings) {
+                settingsDropdown.style.display = 'none';
+                isViewingHistory = false;
+            }
+            
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        function selectLanguage(langCode) {
+            document.getElementById('languageDropdown').style.display = 'none';
+            currentLang = RESPONSES.hasOwnProperty(langCode) ? langCode : 'tr';
+
+            const lang = RESPONSES[currentLang];
+            const langDisplayName = LANGUAGES[langCode] || langCode;
+            
+            addMessage(lang.lang_set(langDisplayName), 'bot', false); 
+
+            document.getElementById("typingIndicator").innerText = lang.typing;
+            if (document.getElementById('initialView')) {
+                document.getElementById('chatBox').innerHTML = generateInitialViewHTML();
+            }
+            toggleSettingsDropdown(false); 
+        }
+
+        /* --- GEÇMİŞ (LOCALSTORAGE) YÖNETİMİ --- */
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem('astrahell_history') || '{}');
+            } catch (e) {
+                console.error("Geçmiş yüklenirken hata:", e);
+                return {};
+            }
+        }
+        
+        function saveCurrentSession(forceSave = false) {
+            if (currentSessionMessages.length >= 2 || (forceSave && currentSessionMessages.length > 0)) {
+                const history = getHistory();
+                const firstUserMsg = currentSessionMessages.find(msg => msg.sender === 'user');
+                
+                if (firstUserMsg) {
+                    const title = firstUserMsg.text.substring(0, 30) + (firstUserMsg.text.length > 30 ? '...' : '');
+                    
+                    history[currentChatId] = { 
+                        title: title, 
+                        messages: currentSessionMessages, 
+                        timestamp: Date.now(), 
+                        lang: currentLang 
+                    };
+                    
+                    localStorage.setItem('astrahell_history', JSON.stringify(history));
+                }
+            }
+        }
+
+        function loadSession(sessionId) {
+            saveCurrentSession(); 
+            const history = getHistory();
+            const session = history[sessionId];
+            
+            if (session) {
+                currentChatId = sessionId;
+                currentSessionMessages = []; 
+                
+                const chatBox = document.getElementById('chatBox');
+                chatBox.innerHTML = '';
+                
+                session.messages.forEach(msg => {
+                    addMessage(msg.text, msg.sender, true); 
+                });
+                
+                toggleSettingsDropdown(false);
+            }
+        }
+        
+        function deleteHistoryItem(sessionId, event) {
+            event.stopPropagation(); 
+            let history = getHistory();
+            const lang = RESPONSES[currentLang];
+            
+            if (history[sessionId]) {
+                const title = history[sessionId].title;
+                delete history[sessionId];
+                localStorage.setItem('astrahell_history', JSON.stringify(history));
+                
+                if (currentChatId === sessionId) {
+                    newChat();
+                }
+                
+                renderHistoryList(lang.history_item_deleted(title));
+            }
+        }
+        
+        function deleteAllHistory() {
+            if (confirm(RESPONSES[currentLang].history_btn === '📂 View History' ? 'Are you sure you want to delete all chat history?' : 'Tüm sohbet geçmişini silmek istediğinizden emin misiniz?')) {
+                localStorage.removeItem('astrahell_history');
+                newChat(); 
+                renderHistoryList(RESPONSES[currentLang].history_deleted);
+            }
+        }
+        
+        /* --- MENÜ VE GEÇMİŞ ARAYÜZÜ YÖNETİMİ --- */
+
+        function toggleSettingsDropdown(toggle = true) {
+             const settingsDropdown = document.getElementById('settingsDropdown');
+             const languageDropdown = document.getElementById('languageDropdown');
+             
+             languageDropdown.style.display = 'none'; 
+
+             if (toggle) {
+                if (settingsDropdown.style.display === 'block') {
+                    settingsDropdown.style.display = 'none';
+                    isViewingHistory = false;
+                    return;
+                }
+             } else {
+                 settingsDropdown.style.display = 'none';
+                 isViewingHistory = false;
+                 return;
+             }
+
+             if (!isViewingHistory) {
+                 renderMainMenu();
+             } else {
+                 renderHistoryList();
+             }
+             settingsDropdown.style.display = 'block';
+        }
+        
+        function renderMainMenu() {
+            isViewingHistory = false;
+            const lang = RESPONSES[currentLang];
+            const menuContent = `
+                <div class="settings-title">${lang.menu_title}</div>
+                <div class="settings-item" onclick="newChat()">➕ ${lang.new_chat_btn.replace('➕ ','')}</div>
+                <div class="settings-item" onclick="renderHistoryList()">📂 ${lang.history_btn.replace('📂 ','')}</div>
+                <div class="settings-item" onclick="toggleTheme()">⚙️ ${lang.theme_text.replace('⚙️ ','')}</div>
+                <div class="settings-item" onclick="toggleLanguageDropdown(true)">🌐 ${lang.language_menu_text.replace('🌐 ','')}</div>
+            `;
+            document.getElementById('settingsDropdown').innerHTML = menuContent;
+        }
+
+        function renderHistoryList(statusMessage = '') {
+            isViewingHistory = true;
+            const history = getHistory();
+            const historyKeys = Object.keys(history).sort((a, b) => history[b].timestamp - history[a].timestamp);
+            const lang = RESPONSES[currentLang];
+            let historyListHTML = '';
+            
+            if (historyKeys.length === 0) {
+                historyListHTML = `<div class="settings-item-passive" style="text-align: center;">${lang.no_history}</div>`;
+            } else {
+                historyKeys.forEach(key => {
+                    const session = history[key];
+                    const date = new Date(session.timestamp).toLocaleDateString(currentLang, {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+                    const isActive = key === currentChatId ? 'style="font-weight: bold; background-color: var(--button-hover);"' : '';
+                    
+                    historyListHTML += `
+                        <div class="history-item" onclick="loadSession('${key}')" ${isActive} title="${session.title}">
+                            ${session.title} 
+                            <span style="font-size: 0.7em; color: var(--typing-color); margin-left: auto;">(${date})</span>
+                            <button class="delete-history-btn" onclick="deleteHistoryItem('${key}', event)">🗑️</button>
+                        </div>
+                    `;
+                });
+                
+                historyListHTML += `
+                    <div class="settings-item" onclick="deleteAllHistory()" style="color: #ff5555; border-top: 1px solid var(--button-hover); margin-top: 5px;">
+                        🗑️ ${lang.history_btn === '📂 View History' ? 'Delete All History' : 'Tümünü Sil'}
+                    </div>
+                `;
+            }
+
+            const historyContent = `
+                <div class="settings-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>📂 ${lang.history_btn.replace('📂 ','')}</span>
+                    <span style="cursor: pointer; font-size: 0.8em;" onclick="renderMainMenu()">${lang.back_to_menu}</span>
+                </div>
+                ${statusMessage ? `<div style="padding: 10px 15px; color: #7FFF00; font-size: 0.9em;">${statusMessage}</div>` : ''}
+                ${historyListHTML}
+            `;
+            document.getElementById('settingsDropdown').innerHTML = historyContent;
+            
+            if (document.getElementById('settingsDropdown').style.display !== 'block') {
+                 document.getElementById('settingsDropdown').style.display = 'block';
+            }
+        }
+        
+
+        // --- SOHBET VE MESAJ GÖNDERME ---
+        function newChat() {
+            saveCurrentSession(); 
+            currentChatId = 'session_' + Date.now();
+            currentSessionMessages = []; 
+            
+            document.getElementById('settingsDropdown').style.display = 'none';
+            document.getElementById('languageDropdown').style.display = 'none';
+            
+            document.getElementById('chatBox').innerHTML = generateInitialViewHTML();
+            document.getElementById("userInput").value = "";
+        }
+        
+        function sendMessage() {
+            toggleSettingsDropdown(false);
+            const inputField = document.getElementById("userInput");
+            const message = inputField.value.trim();
+            
+            if (message === "") return;
+
+            if (document.getElementById('initialView')) {
+                document.getElementById('chatBox').innerHTML = '';
+            }
+
+            addMessage(message, 'user');
+            inputField.value = "";
+
+            document.getElementById("typingIndicator").style.display = "block";
+            
+            setTimeout(() => {
+                const botResponse = generateResponse(message);
+                addMessage(botResponse, 'bot');
+                document.getElementById("typingIndicator").style.display = "none";
+            }, 1000);
+        }
+        
+        function autoSend(text) {
+            document.getElementById("userInput").value = text;
+            sendMessage();
+        }
+
+        function addMessage(text, sender, saveToSession = true) {
+            const chatBox = document.getElementById("chatBox");
+            
+            if (sender === 'user') {
+                const msgDiv = document.createElement("div");
+                msgDiv.classList.add("message-content", "user-message-content");
+                msgDiv.innerText = text;
+                chatBox.appendChild(msgDiv);
+            } else {
+                const row = document.createElement("div");
+                row.classList.add("message-row");
+                
+                const icon = document.createElement("div");
+                icon.classList.add("icon-circle");
+                icon.innerText = "A"; 
+                
+                const content = document.createElement("div");
+                content.classList.add("message-content", "bot-message-content");
+                content.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+                
+                row.appendChild(icon);
+                row.appendChild(content);
+                chatBox.appendChild(row);
+            }
+            
+            if (saveToSession) {
+                 currentSessionMessages.push({ sender, text });
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+        
+        // Başlangıç arayüzü
+        function generateInitialViewHTML() {
+            const lang = RESPONSES[currentLang];
+            return `
+                <div id="initialView" class="initial-view">
+                    <h1>AstraHell AI (LLM)</h1>
+                    <p>${lang.intro}</p>
+                    <div class="initial-suggestions">
+                        <span class="suggestion-chip" onclick="autoSend('${lang.suggestion1}')">${lang.suggestion1}</span>
+                        <span class="suggestion-chip" onclick="autoSend('${lang.suggestion2}')">${lang.suggestion2}</span>
+                        <span class="suggestion-chip" onclick="autoSend('${lang.suggestion3}')">${lang.suggestion3}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // --- MATEMATİK FONKSİYONU ---
+        function calculateExpression(expression) { 
+             const match = expression.match(/(\d+)\s*([+\-*/])\s*(\d+)/);
+             if (match) {
+                 const num1 = parseFloat(match[1]);
+                 const op = match[2];
+                 const num2 = parseFloat(match[3]);
+                 try {
+                     let result;
+                     switch(op) {
+                         case '+': result = num1 + num2; break;
+                         case '-': result = num1 - num2; break;
+                         case '*': result = num1 * num2; break;
+                         case '/': 
+                             if (num2 === 0) return "Sıfıra bölme";
+                             result = num1 / num2; 
+                             break;
+                         default: return NaN;
+                     }
+                     return result;
+                 } catch(e) { return NaN; }
+             }
+             return NaN;
+        } 
+
+        // --- ZEKASI (V1.0) ---
+        function generateResponse(input) {
+            const cleanInput = input.toLowerCase().trim();
+            const lang = RESPONSES[currentLang]; 
+            
+            // 1. ÜLKE LİDERİ KONTROLÜ
+            if (cleanInput.includes("cumhurbaşkanı kimdir") || cleanInput.includes("başkanı kimdir") || cleanInput.includes("leader of")) {
+                for (const code in LEADERS_DATA) {
+                    const countryData = LEADERS_DATA[code];
+                    // Ülke adı veya kodu (tr, us, ru, cn...) aranır
+                    if (cleanInput.includes(countryData.country.toLowerCase()) || cleanInput.includes(code.toLowerCase())) { 
+                        return lang.leader_found(countryData.country, countryData.leader);
+                    }
+                }
+                return lang.leader_not_found; 
+            }
+
+            // 2. YENİ BİLGİ SORULARI KONTROLÜ
+            if (cleanInput.includes("osmanlı tarihi") || cleanInput.includes("osmanlı özet") || cleanInput.includes("osmanli tarihi")) {
+                return lang.ottoman_summary;
+            }
+            if (cleanInput.includes("elektronik aletler") || cleanInput.includes("ne kadar") || cleanInput.includes("fiyat") || cleanInput.includes("price")) {
+                return lang.electronics_price;
+            }
+
+            // 3. AYARLAR/KİMLİK KONTROLÜ
+            if (cleanInput.includes("astrahell ai kimdir") || cleanInput.includes("kimsin") || cleanInput.includes("who are you")) {
+                return lang.id;
+            }
+            if (cleanInput.includes("tarih") || cleanInput.includes("saat") || cleanInput.includes("time") || cleanInput.includes("date")) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' };
+                const formattedDate = now.toLocaleDateString(currentLang + '-' + currentLang.toUpperCase(), options); 
+                return lang.time(formattedDate);
+            }
+            if (cleanInput.includes("ayar") || cleanInput.includes("setting") || cleanInput.includes("menu") || cleanInput.includes("geçmiş")) {
+                 return `ℹ️ ${lang.menu_title} için sol paneldeki **☰** ikonuna tıklayınız.`;
+            }
+            
+            // 4. GÜNCEL DURUMLAR KONTROLÜ 
+            if (cleanInput.includes("güncel durum") || cleanInput.includes("haber") || cleanInput.includes("current news")) {
+                return lang.current_news;
+            }
+
+            // 5. MATEMATİKSEL İŞLEM KONTROLÜ
+            const mathResult = calculateExpression(cleanInput);
+            if (typeof mathResult === 'number' && !isNaN(mathResult) && !cleanInput.includes("ne")) {
+                const formattedResult = Number.isInteger(mathResult) ? mathResult : mathResult.toFixed(2);
+                return lang.math_result(formattedResult);
+            } else if (typeof mathResult === 'string' && mathResult.includes("Sıfıra bölme")) {
+                return lang.math_error; 
+            }
+
+            // 6. NORMAL SOHBET VE GERİ DÖNÜŞ
+            if (cleanInput.includes("merhaba") || cleanInput.includes("selam") || cleanInput.includes("hello")) {
+                return "Merhaba! Ben AstraHell AI. Size nasıl yardımcı olabilirim?";
+            } 
+            else if (cleanInput.includes("nasılsın") || cleanInput.includes("how are you")) {
+                return "Teşekkür ederim, ben iyiyim. Gelişmiş bir dil modeli olarak çalışıyorum. Siz nasılsınız?";
+            }
+            else {
+                return lang.fallback;
+            }
+        }
+        
+        // --- BAŞLANGIÇ ---
+        window.onload = function() {
+            window.onbeforeunload = function() {
+                 saveCurrentSession(true); 
+            };
+            
+            newChat();
+            document.getElementById("typingIndicator").innerText = RESPONSES['tr'].typing;
+        };
+    </script>
+</body>
+</html>
